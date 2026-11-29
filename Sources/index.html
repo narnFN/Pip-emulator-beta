@@ -1,38 +1,154 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Claude Code - CLAW'D MODE</title>
     <style>
-        :root { --claw-color: #FF5500; }
-        #clawd {
-            width: 40px; height: 40px;
-            background: var(--claw-color);
-            border-radius: 8px 8px 4px 4px;
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #amoled-screen {
+            width: 400px;
+            height: 400px;
+            background-color: #000;
+            border-radius: 50%;
+            border: 2px solid #333;
             position: relative;
-            image-rendering: pixelated;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(217, 119, 87, 0.1);
         }
-        /* Claws */
-        #clawd::before, #clawd::after {
-            content: ''; position: absolute; top: 12px;
-            width: 8px; height: 8px; background: var(--claw-color);
+
+        #clawd-mode-container {
+            width: 160px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s ease-out;
         }
-        #clawd::before { left: -8px; }
-        #clawd::after { right: -8px; }
-        /* Eyes */
-        .eyes { display: flex; gap: 4px; justify-content: center; padding-top: 10px; }
-        .eye { width: 6px; height: 6px; background: black; }
-        /* Legs */
-        .legs { display: flex; justify-content: space-between; position: absolute; bottom: -6px; width: 100%; }
-        .leg { width: 6px; height: 6px; background: var(--claw-color); }
-        #clawd:active .leg { transform: translateY(2px); }
+
+        .pixel-claude {
+            width: 160px;
+            height: 120px;
+            shape-rendering: crispedges;
+        }
+
+        .claude-body { fill: #D97757; }
+        .claude-eye { fill: #1a1a1a; }
+
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        .eye-group {
+            transform-origin: center center;
+        }
+
+        .blinking {
+            animation: blink 4s infinite;
+        }
+
+        #ui-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 0;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .menu-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .active { color: #D97757; border: 1px solid #D97757; }
     </style>
 </head>
 <body>
-    <div id="clawd">
-        <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
-        <div class="legs">
-            <div class="leg"></div><div class="leg"></div>
-            <div class="leg"></div><div class="leg"></div>
+
+    <div id="amoled-screen">
+        <div id="ui-overlay">
+            <div class="menu-item">GAMES</div>
+            <div id="clawd-mode-container">
+                <svg class="pixel-claude" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Legs (4 short pixel legs) -->
+                    <rect class="claude-body" x="45" y="100" width="10" height="10" />
+                    <rect class="claude-body" x="65" y="100" width="10" height="10" />
+                    <rect class="claude-body" x="85" y="100" width="10" height="10" />
+                    <rect class="claude-body" x="105" y="100" width="10" height="10" />
+                    
+                    <!-- Arms (thick horizontal) -->
+                    <rect class="claude-body" x="10" y="60" width="30" height="10" />
+                    <rect class="claude-body" x="120" y="60" width="30" height="10" />
+                    
+                    <!-- Body (rectangular) -->
+                    <rect class="claude-body" x="40" y="30" width="80" height="70" />
+                    
+                    <!-- Eyes (Vertical/Square, blinking) -->
+                    <g class="eye-group blinking">
+                        <rect class="claude-eye" x="55" y="50" width="10" height="15" />
+                        <rect class="claude-eye" x="95" y="50" width="10" height="15" />
+                    </g>
+                </svg>
+            </div>
+            <div class="menu-item active">CLAW'D MODE</div>
         </div>
     </div>
+
+    <script>
+        const container = document.getElementById('clawd-mode-container');
+        const screen = document.getElementById('amoled-screen');
+
+        screen.addEventListener('mousemove', (e) => {
+            const rect = screen.getBoundingClientRect();
+            const x = (e.clientX - rect.left - rect.width / 2) / 20;
+            const y = (e.clientY - rect.top - rect.height / 2) / 20;
+            container.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        screen.addEventListener('mouseleave', () => {
+            container.style.transform = `translate(0, 0)`;
+        });
+
+        screen.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            const rect = screen.getBoundingClientRect();
+            const x = (touch.clientX - rect.left - rect.width / 2) / 15;
+            const y = (touch.clientY - rect.top - rect.height / 2) / 15;
+            container.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        screen.addEventListener('touchend', () => {
+            container.style.transform = `translate(0, 0)`;
+        });
+    </script>
 </body>
 </html>
