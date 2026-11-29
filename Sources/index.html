@@ -470,5 +470,55 @@ class PipPetSystem {
 
 const app = new PipPetSystem();
 </script>
+
+<style>
+#pet-zone{position:fixed;top:15%;left:15%;width:70%;height:38%;z-index:999;touch-action:none;}
+.pet-heart{position:fixed;color:#ff5e7e;font-size:22px;pointer-events:none;z-index:1000;animation:floatUp 0.9s ease-out forwards;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-55px) scale(1.4);}}
+</style>
+<div id="pet-zone"></div>
+<script>
+(function(){
+  const z = document.getElementById("pet-zone");
+  let lastT = 0, ctx = null;
+  function purr(){
+    try{
+      if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(140, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.12);
+      g.gain.setValueAtTime(0.06, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.15);
+    }catch(e){}
+  }
+  function spawnHeart(x, y){
+    const h = document.createElement("div");
+    h.className = "pet-heart"; h.textContent = "♥";
+    h.style.left = (x - 10 + (Math.random()*20-10)) + "px";
+    h.style.top = (y - 15) + "px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 900);
+  }
+  function onPet(e){
+    e.preventDefault();
+    const t = e.touches ? e.touches[0] : e;
+    const now = Date.now();
+    if(now - lastT > 110){
+      lastT = now;
+      spawnHeart(t.clientX, t.clientY);
+      purr();
+      if(window.app){
+        if(typeof app.mood !== "undefined") app.mood = Math.min(100, (app.mood||50) + 2);
+        if(typeof app.happiness !== "undefined") app.happiness = Math.min(100, (app.happiness||50) + 2);
+        if(app.setEmotion) app.setEmotion("happy");
+        if(app.updateUI) app.updateUI();
+      }
+    }
+  }
+  z.addEventListener("touchstart", onPet, {passive:false});
+  z.addEventListener("touchmove", onPet, {passive:false});
+})();
+</script>
 </body>
 </html>
