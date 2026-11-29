@@ -1,0 +1,18 @@
+name: Build IPA
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: brew install xcodegen
+      - run: xcodegen
+      - run: xcodebuild build -scheme WebApp -destination 'generic/platform=iOS' -configuration Debug -derivedDataPath Build
+      - run: |
+          mkdir -p Payload
+          cp -r Build/Build/Products/Debug-iphoneos/WebApp.app Payload/
+          zip -r WebApp.ipa Payload
+      - uses: actions/upload-artifact@v3
+        with:
+          name: WebApp-IPA
+          path: WebApp.ipa

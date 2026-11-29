@@ -1,0 +1,15 @@
+name: WebApp
+options:
+  bundleId: com.example.webapp
+  deploymentTarget:
+    iOS: 15.0
+projects: {}
+targets:
+  WebApp:
+    type: application
+    platform: iOS
+    sources: Sources
+    settings:
+      CODE_SIGN_IDENTITY: ""
+      CODE_SIGNING_REQUIRED: "NO"
+      CODE_SIGNING_ALLOWED: "NO"
