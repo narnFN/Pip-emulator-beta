@@ -1,334 +1,474 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Claw'd OS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pip-KeyPet OS v2.0</title>
     <style>
-        :root { --orange: #FF8C00; --bg: #4ec0ca; --dark: #333; }
-        * { user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; box-sizing: border-box; }
-        body { margin: 0; padding: 0; background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: -apple-system, sans-serif; }
-        
-        /* Круглый корпус устройства */
-        #watch-face {
-            width: 92vw; height: 92vw; max-width: 400px; max-height: 400px;
-            background: var(--bg); border: 12px solid var(--dark); border-radius: 50%;
-            position: relative; overflow: hidden; box-shadow: inset 0 0 30px rgba(0,0,0,0.2);
+        :root {
+            --p-orange: #ff9d00;
+            --p-white: #ffffff;
+            --p-glow: rgba(255, 157, 0, 0.4);
+            --claude: #D97757;
+            --bg: #000000;
         }
 
-        /* Системные экраны */
-        .screen { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; color: white; }
-        .screen.active { display: flex; }
-
-        /* Персонаж Claw'd */
-        #clawd {
-            width: 50px; height: 36px; background: var(--orange); border-radius: 10px; border: 3px solid #000;
-            display: flex; justify-content: space-around; align-items: center; padding: 0 6px; position: relative; z-index: 10;
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { 
+            margin: 0; padding: 0; background: #050505; 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; font-family: 'Courier New', monospace; overflow: hidden;
         }
-        .eye { width: 12px; height: 12px; background: white; border-radius: 50%; border: 2px solid #000; display: flex; justify-content: center; align-items: center; }
-        .pupil { width: 5px; height: 5px; background: black; border-radius: 50%; position: absolute; }
-        
-        /* UI элементы */
-        #joy-ui { position: absolute; top: 18%; width: 120px; height: 10px; background: rgba(0,0,0,0.2); border: 1px solid white; border-radius: 5px; overflow: hidden; }
-        #joy-fill { width: 0%; height: 100%; background: #ff4757; transition: width 0.3s; }
-        #score { position: absolute; top: 20%; font-size: 2.5rem; font-weight: bold; text-shadow: 2px 2px #000; z-index: 20; display: none; }
-        
-        /* Навигация */
-        #nav-bar { position: absolute; bottom: 35px; width: 100%; display: flex; justify-content: center; gap: 8px; z-index: 100; pointer-events: none; }
-        .nav-btn { width: 34px; height: 34px; background: rgba(0,0,0,0.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; pointer-events: auto; border: 1px solid rgba(255,255,255,0.3); cursor: pointer; }
 
-        /* Игровые элементы */
-        .pipe { position: absolute; width: 50px; background: #73bf2e; border: 3px solid #000; z-index: 5; }
-        .heart { position: absolute; pointer-events: none; z-index: 50; animation: floatUp 0.8s forwards; font-size: 24px; }
-        @keyframes floatUp { 0% { transform: translateY(0); opacity:1; } 100% { transform: translateY(-60px); opacity:0; } }
+        /* DEVICE HARDWARE */
+        .chassis {
+            position: relative; width: 360px; height: 360px;
+            background: radial-gradient(circle at 30% 30%, #252525, #000);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,1), inset 0 2px 10px rgba(255,255,255,0.1);
+            border: 6px solid #111;
+        }
 
-        /* Мини-игры Стили */
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; }
-        .cell { width: 45px; height: 45px; background: rgba(255,255,255,0.2); border: 2px solid #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
-        .btn-app { background: #333; color: white; border: 2px solid #fff; padding: 10px; border-radius: 12px; margin: 4px; font-size: 14px; font-weight: bold; min-width: 80px; }
+        .screen {
+            position: relative; width: 340px; height: 340px;
+            background-color: var(--bg); border-radius: 50%;
+            overflow: hidden; border: 2px solid #050505;
+            display: flex; flex-direction: column; z-index: 1;
+        }
+
+        .screen::after {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 2px);
+            pointer-events: none; z-index: 100;
+        }
+
+        /* NAVIGATION */
+        .navbar {
+            position: absolute; bottom: 35px; width: 100%; height: 50px;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            z-index: 90; padding: 0 40px; border-top: 1px solid rgba(255,157,0,0.1);
+            background: rgba(0,0,0,0.8);
+        }
+        .nav-btn {
+            font-size: 10px; color: var(--p-orange); border: 1px solid var(--p-orange);
+            padding: 4px 6px; border-radius: 4px; cursor: pointer; opacity: 0.6;
+        }
+        .nav-btn.active { opacity: 1; background: var(--p-orange); color: #000; }
+
+        /* VIEW CONTAINERS */
+        .view {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center; padding: 50px 40px 85px 40px;
+        }
+        .view.active { display: flex; }
+
+        /* APP: CARE (PET) */
+        .stage { flex-grow: 1; display: flex; justify-content: center; align-items: center; position: relative; width: 100%; }
+        .pip-eyes { display: flex; gap: 40px; }
+        .eye { 
+            width: 50px; height: 50px; background: #fff; border-radius: 50%; position: relative; 
+            box-shadow: 0 0 15px #fff, 0 0 30px var(--p-orange); transition: 0.1s;
+        }
+        .pupil { 
+            position: absolute; width: 18px; height: 18px; background: var(--p-orange); 
+            border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+        }
+
+        .claude-skin { width: 100px; height: 80px; background: var(--claude); border-radius: 8px; position: relative; box-shadow: 0 4px 0 #9c4a30; }
+        .c-handle { position: absolute; width: 15px; height: 30px; background: #bc5e40; top: 25px; border-radius: 3px; }
+        .c-leg { position: absolute; width: 12px; height: 15px; background: #9c4a30; bottom: -12px; border-radius: 2px; }
+        .c-face { display: flex; justify-content: space-around; padding-top: 20px; }
+        .c-eye { width: 22px; height: 22px; background: white; border-radius: 3px; position: relative; }
+        .c-pupil { width: 8px; height: 8px; background: black; position: absolute; top: 4px; left: 4px; }
+
+        .stat-bars { width: 100%; margin-top: 10px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 9px; }
+        .bar-bg { flex-grow: 1; height: 6px; border: 1px solid var(--p-orange); border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--p-orange); transition: width 0.3s; }
+
+        /* APP: CLOCK / TIMER */
+        .big-time { font-size: 48px; margin-top: 40px; text-shadow: 0 0 15px var(--p-orange); }
+        .timer-controls { display: flex; gap: 10px; margin-top: 20px; }
+
+        /* APP: GAMES */
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+        .game-btn { border: 1px solid var(--p-orange); padding: 10px; text-align: center; font-size: 10px; cursor: pointer; }
+
+        /* ARKANOD MINI */
+        #ark-canvas { background: #000; border: 1px solid #333; margin-top: 10px; }
+
+        /* APP: FLASHLIGHT */
+        .flashlight-view { background: #fff !important; color: #000; justify-content: center; z-index: 200; display: none; }
+        .flashlight-view.active { display: flex; }
+
+        /* HEART & SHAKE */
+        .heart { position: absolute; color: #ff4444; pointer-events: none; animation: floatUp 1s forwards; font-size: 24px; }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-100px) scale(1.5); opacity: 0; } }
         
-        #ball-8 { width: 100px; height: 100px; background: #000; border-radius: 50%; border: 4px solid #333; display: flex; align-items: center; justify-content: center; font-size: 10px; padding: 10px; box-shadow: inset 0 -10px 20px rgba(255,255,255,0.1); }
-        #flashlight-bg { background: white; width: 100%; height: 100%; position: absolute; top:0; left:0; display:none; }
+        .shake { animation: shakeAnim 0.3s linear; }
+        @keyframes shakeAnim { 
+            0%, 100% { transform: translate(0); } 
+            25% { transform: translate(-10px, 5px); }
+            50% { transform: translate(10px, -5px); }
+            75% { transform: translate(-5px, 10px); }
+        }
+
+        /* EMOTIONS */
+        .emo-happy .eye { height: 25px; border-radius: 50% 50% 0 0; }
+        .emo-sleep .eye { height: 4px; box-shadow: 0 0 10px var(--p-orange); }
+        .emo-love .eye { background: #ff4444; box-shadow: 0 0 20px #ff4444; }
+        .emo-dizzy .pupil { border: 2px dashed var(--p-orange); background: transparent; width: 30px; height: 30px; animation: spin 0.5s linear infinite; }
+        @keyframes spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+        /* TIC TAC TOE */
+        .ttt-board { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; margin-top: 10px; }
+        .ttt-cell { width: 40px; height: 40px; border: 1px solid var(--p-orange); display: flex; justify-content: center; align-items: center; font-size: 20px; }
     </style>
 </head>
 <body>
 
-<div id="watch-face">
-    <div id="flashlight-bg"></div>
-
-    <!-- Экран Питомец -->
-    <div id="screen-pet" class="screen active">
-        <div id="joy-ui"><div id="joy-fill"></div></div>
-        <div id="score">0</div>
-        <div id="clawd">
-            <div class="eye"><div class="pupil"></div></div>
-            <div class="eye"><div class="pupil"></div></div>
+<div class="chassis" id="chassis">
+    <div class="screen" id="screen">
+        
+        <!-- NAVBAR -->
+        <div class="navbar">
+            <div class="nav-btn active" onclick="app.nav('care')">CARE</div>
+            <div class="nav-btn" onclick="app.nav('time')">TIME</div>
+            <div class="nav-btn" onclick="app.nav('games')">GAME</div>
+            <div class="nav-btn" onclick="app.nav('badge')">ID</div>
+            <div class="nav-btn" onclick="app.toggleFlash()">🔦</div>
         </div>
-        <p id="msg" style="margin-top: 20px; text-shadow: 1px 1px #000;">TAP TO JUMP<br>SWIPE TO PET</p>
-    </div>
 
-    <!-- Экран Меню -->
-    <div id="screen-games" class="screen">
-        <div style="display: grid; grid-template-columns: 1fr 1fr;">
-            <button class="btn-app" onclick="initTTT()">X/O</button>
-            <button class="btn-app" onclick="showScreen('screen-8ball')">🎱</button>
-            <button class="btn-app" onclick="rollDice()">🎲</button>
-            <button class="btn-app" onclick="flipCoin()">🪙</button>
+        <!-- FLASHLIGHT -->
+        <div class="view flashlight-view" id="v-flashlight" onclick="app.toggleFlash()">
+            <h2 style="color:#000">TAP TO OFF</h2>
         </div>
-        <button class="btn-app" style="width: 80%; margin-top: 10px;" onclick="startBirdGame()">START FLAPPY</button>
-    </div>
 
-    <!-- Крестики-нолики -->
-    <div id="screen-ttt" class="screen">
-        <div class="grid" id="ttt-grid"></div>
-        <button class="btn-app" onclick="initTTT()" style="margin-top:15px">RESET</button>
-    </div>
+        <!-- APP: CARE -->
+        <div class="view active" id="v-care">
+            <div class="stage" id="pet-stage" 
+                 onmousedown="app.petStart(event)" 
+                 ontouchstart="app.petStart(event)">
+                
+                <div id="pip-ui" class="pip-eyes">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
 
-    <!-- Шар предсказаний -->
-    <div id="screen-8ball" class="screen">
-        <div id="ball-8" onclick="shakeBall()">TAP TO SHAKE</div>
-    </div>
+                <div id="claude-ui" class="claude-skin" style="display:none">
+                    <div class="c-handle" style="left:-12px"></div>
+                    <div class="c-handle" style="right:-12px"></div>
+                    <div class="c-leg" style="left:10px"></div><div class="c-leg" style="left:30px"></div>
+                    <div class="c-leg" style="right:30px"></div><div class="c-leg" style="right:10px"></div>
+                    <div class="c-face">
+                        <div class="c-eye"><div class="c-pupil"></div></div>
+                        <div class="c-eye"><div class="c-pupil"></div></div>
+                    </div>
+                </div>
+            </div>
 
-    <!-- Часы -->
-    <div id="screen-clock" class="screen">
-        <div id="time" style="font-size: 3.5rem; font-weight: bold;">00:00</div>
-        <div id="date" style="opacity: 0.8; font-size: 1.2rem;">...</div>
-    </div>
+            <div class="stat-bars">
+                <div class="bar-row"><span>HP</span><div class="bar-bg"><div id="hp-bar" class="bar-fill" style="width: 100%"></div></div></div>
+                <div class="bar-row"><span>EN</span><div class="bar-bg"><div id="en-bar" class="bar-fill" style="width: 80%"></div></div></div>
+                <div class="bar-row"><span>MO</span><div class="bar-bg"><div id="mo-bar" class="bar-fill" style="width: 50%"></div></div></div>
+            </div>
 
-    <!-- Бейдж -->
-    <div id="screen-badge" class="screen" style="background:#fff; color:#000; padding:0;">
-        <div style="background:#ff4757; width:100%; color:white; padding:10px; font-weight:bold;">HELLO</div>
-        <h3 style="margin:20px 0 5px 0;">MY NAME IS</h3>
-        <h1 style="margin:0; text-decoration: underline;">CLAW'D</h1>
-        <p style="font-size: 10px; margin-top: 20px;">v.2.0.1 (iOS)</p>
-    </div>
+            <div style="display:flex; gap:10px; margin-top:5px;">
+                <button class="nav-btn" onclick="app.feed()">FEED</button>
+                <button class="nav-btn" onclick="app.sleep()">REST</button>
+                <button class="nav-btn" onclick="app.toggleSkin()">SKIN</button>
+            </div>
+        </div>
 
-    <!-- Навбар -->
-    <div id="nav-bar">
-        <div class="nav-btn" onclick="showScreen('screen-pet')">🏠</div>
-        <div class="nav-btn" onclick="showScreen('screen-games')">🎮</div>
-        <div class="nav-btn" onclick="showScreen('screen-clock')">🕒</div>
-        <div class="nav-btn" onclick="toggleFlashlight()">💡</div>
-        <div class="nav-btn" onclick="showScreen('screen-badge')">🆔</div>
+        <!-- APP: TIME -->
+        <div class="view" id="v-time">
+            <div class="big-time" id="clock-txt">00:00</div>
+            <div style="font-size: 14px; margin-top: 10px;">STOPWATCH</div>
+            <div id="sw-txt" style="font-size: 24px;">00:00.0</div>
+            <div class="timer-controls">
+                <button class="nav-btn" onclick="app.swStart()">START</button>
+                <button class="nav-btn" onclick="app.swReset()">RESET</button>
+            </div>
+        </div>
+
+        <!-- APP: GAMES -->
+        <div class="view" id="v-games">
+            <div id="game-menu" class="game-grid">
+                <div class="game-btn" onclick="app.startGame('ark')">ARKANOID</div>
+                <div class="game-btn" onclick="app.startGame('ttt')">XO-GAME</div>
+                <div class="game-btn" onclick="app.startGame('8ball')">8-BALL</div>
+                <div class="game-btn" onclick="app.startGame('dice')">DICE</div>
+                <div class="game-btn" onclick="app.startGame('coin')">COIN</div>
+            </div>
+
+            <!-- Arkanoid Box -->
+            <div id="game-ark" style="display:none; text-align:center;">
+                <canvas id="ark-canvas" width="200" height="150"></canvas>
+                <div style="font-size:9px; margin-top:5px;">MOVE FINGER TO SLIDE</div>
+                <button class="nav-btn" style="margin-top:5px;" onclick="app.stopGame()">EXIT</button>
+            </div>
+
+            <!-- TTT Box -->
+            <div id="game-ttt" style="display:none; align-items:center; flex-direction:column;">
+                <div class="ttt-board" id="ttt-grid"></div>
+                <button class="nav-btn" style="margin-top:10px;" onclick="app.stopGame()">EXIT</button>
+            </div>
+
+            <!-- Misc Box -->
+            <div id="game-misc" style="display:none; text-align:center; padding-top:20px;">
+                <div id="misc-res" style="font-size:32px; height:50px;">?</div>
+                <button class="nav-btn" id="misc-roll" style="margin-top:20px;">ROLL</button>
+                <button class="nav-btn" style="margin-top:20px;" onclick="app.stopGame()">BACK</button>
+            </div>
+        </div>
+
+        <!-- APP: BADGE -->
+        <div class="view" id="v-badge">
+            <h3 style="margin-top:40px; border-bottom:1px solid var(--p-orange)">PIP-KEY v2.0</h3>
+            <div style="font-size:10px; line-height:1.6; text-align:left; width:100%;">
+                > USER: VAULT-TEC<br>
+                > MODEL: KEYPET CLAUDE<br>
+                > CHIP: 6502-MOD-X<br>
+                > SYSTEM: BOOTED OK<br>
+                > BATTERY: RADIATION-CELL
+            </div>
+            <div style="margin-top:20px; font-size:8px; opacity:0.5;">SHAKE TO TEST VIBRO</div>
+        </div>
+
     </div>
 </div>
 
 <script>
-    const state = {
-        joy: 0,
-        isGaming: false,
-        birdY: 200,
-        velocity: 0,
-        pipes: [],
-        score: 0,
-        currentScreen: 'screen-pet'
-    };
-
-    const config = { gravity: 0.25, jump: -5, gap: 130 };
-    const elements = {
-        clawd: document.getElementById('clawd'),
-        joyFill: document.getElementById('joy-fill'),
-        msg: document.getElementById('msg'),
-        score: document.getElementById('score'),
-        face: document.getElementById('watch-face'),
-        pupils: document.querySelectorAll('.pupil')
-    };
-
-    // --- Навигация ---
-    function showScreen(id) {
-        state.isGaming = false;
-        state.currentScreen = id;
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        elements.score.style.display = 'none';
-        elements.msg.style.display = 'block';
-        if(id === 'screen-clock') updateClock();
-        if(id !== 'screen-pet') clearPipes();
-    }
-
-    // --- Интерактив (Сенсоры) ---
-    elements.face.addEventListener('touchstart', (e) => {
-        if(state.currentScreen === 'screen-pet') {
-            if(!state.isGaming) {
-                const rect = elements.clawd.getBoundingClientRect();
-                const t = e.touches[0];
-                if(t.clientX > rect.left && t.clientX < rect.right && t.clientY > rect.top && t.clientY < rect.bottom) {
-                    addJoy(10, t.clientX, t.clientY);
-                }
-            } else {
-                state.velocity = config.jump;
-            }
-        }
-    }, {passive: false});
-
-    elements.face.addEventListener('touchmove', (e) => {
-        const t = e.touches[0];
-        const rect = elements.face.getBoundingClientRect();
+class PipPetSystem {
+    constructor() {
+        this.skin = 'pip';
+        this.stats = { hp: 100, en: 80, mo: 50 };
+        this.sw = { time: 0, interval: null };
+        this.audioCtx = null;
+        this.isFlash = false;
         
-        // Глаза следят за пальцем
-        elements.pupils.forEach(p => {
-            const er = p.parentElement.getBoundingClientRect();
-            const dx = t.clientX - (er.left + 6);
-            const dy = t.clientY - (er.top + 6);
-            const angle = Math.atan2(dy, dx);
-            p.style.transform = `translate(${Math.cos(angle)*3}px, ${Math.sin(angle)*3}px)`;
-        });
+        this.els = {
+            screen: document.getElementById('screen'),
+            chassis: document.getElementById('chassis'),
+            views: document.querySelectorAll('.view'),
+            navs: document.querySelectorAll('.nav-btn'),
+            pupils: document.querySelectorAll('.pupil, .c-pupil'),
+            clock: document.getElementById('clock-txt'),
+            sw: document.getElementById('sw-txt')
+        };
 
-        // Поглаживание
-        if(!state.isGaming && state.currentScreen === 'screen-pet') {
-            const cr = elements.clawd.getBoundingClientRect();
-            if(t.clientX > cr.left && t.clientX < cr.right && t.clientY > cr.top && t.clientY < cr.bottom) {
-                addJoy(0.5, t.clientX, t.clientY);
-            }
-        }
-    }, {passive: false});
-
-    function addJoy(v, x, y) {
-        state.joy = Math.min(state.joy + v, 100);
-        elements.joyFill.style.width = state.joy + '%';
-        if(Math.random() > 0.9) createHeart(x, y);
+        this.init();
     }
 
-    function createHeart(x, y) {
+    init() {
+        this.tickTime();
+        this.setupTracking();
+        this.setupShake();
+        this.loopStats();
+    }
+
+    nav(viewId) {
+        this.stopGame();
+        this.els.views.forEach(v => v.classList.remove('active'));
+        document.getElementById(`v-${viewId}`).classList.add('active');
+        this.els.navs.forEach(n => {
+            n.classList.toggle('active', n.innerText.toLowerCase() === viewId);
+        });
+    }
+
+    toggleFlash() {
+        this.isFlash = !this.isFlash;
+        document.getElementById('v-flashlight').classList.toggle('active', this.isFlash);
+    }
+
+    toggleSkin() {
+        this.skin = this.skin === 'pip' ? 'claude' : 'pip';
+        document.getElementById('pip-ui').style.display = this.skin === 'pip' ? 'flex' : 'none';
+        document.getElementById('claude-ui').style.display = this.skin === 'claude' ? 'block' : 'none';
+    }
+
+    // STATS
+    feed() { 
+        this.stats.hp = Math.min(100, this.stats.hp + 10); 
+        this.setEmo('happy'); 
+        this.updateBars();
+    }
+    sleep() { 
+        this.stats.en = Math.min(100, this.stats.en + 20); 
+        this.setEmo('sleep'); 
+        this.updateBars();
+        setTimeout(() => this.setEmo('neutral'), 3000);
+    }
+    setEmo(emo) {
+        const container = this.skin === 'pip' ? document.getElementById('pip-ui') : document.getElementById('claude-ui');
+        ['happy','sleep','love','dizzy'].forEach(e => container.classList.remove(`emo-${e}`));
+        if(emo !== 'neutral') container.classList.add(`emo-${emo}`);
+    }
+
+    updateBars() {
+        document.getElementById('hp-bar').style.width = this.stats.hp + '%';
+        document.getElementById('en-bar').style.width = this.stats.en + '%';
+        document.getElementById('mo-bar').style.width = this.stats.mo + '%';
+    }
+
+    loopStats() {
+        setInterval(() => {
+            this.stats.en = Math.max(0, this.stats.en - 0.5);
+            this.stats.mo = Math.max(0, this.stats.mo - 0.3);
+            this.updateBars();
+        }, 3000);
+    }
+
+    // TIME & SW
+    tickTime() {
+        const d = new Date();
+        this.els.clock.innerText = d.getHours().toString().padStart(2,'0') + ":" + d.getMinutes().toString().padStart(2,'0');
+        setTimeout(() => this.tickTime(), 1000);
+    }
+    swStart() {
+        if(this.sw.interval) { clearInterval(this.sw.interval); this.sw.interval = null; return; }
+        const start = Date.now() - this.sw.time;
+        this.sw.interval = setInterval(() => {
+            this.sw.time = Date.now() - start;
+            let ms = Math.floor((this.sw.time % 1000) / 100);
+            let s = Math.floor((this.sw.time / 1000) % 60);
+            let m = Math.floor(this.sw.time / 60000);
+            this.els.sw.innerText = `${m}:${s.toString().padStart(2,'0')}.${ms}`;
+        }, 100);
+    }
+    swReset() {
+        clearInterval(this.sw.interval); this.sw.interval = null;
+        this.sw.time = 0; this.els.sw.innerText = "0:00.0";
+    }
+
+    // INTERACTIONS
+    setupTracking() {
+        const move = (e) => {
+            const t = e.touches ? e.touches[0] : e;
+            const r = this.els.screen.getBoundingClientRect();
+            const x = (t.clientX - r.left - 170) / 10;
+            const y = (t.clientY - r.top - 170) / 10;
+            this.els.pupils.forEach(p => p.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`);
+        };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('touchmove', move);
+    }
+
+    petStart(e) {
+        this.startPurr();
+        const t = e.touches ? e.touches[0] : e;
         const h = document.createElement('div');
-        h.className = 'heart';
-        h.innerHTML = '❤️';
-        h.style.left = (x - elements.face.getBoundingClientRect().left - 10) + 'px';
-        h.style.top = (y - elements.face.getBoundingClientRect().top - 10) + 'px';
-        elements.face.appendChild(h);
-        setTimeout(() => h.remove(), 800);
+        h.className = 'heart'; h.innerHTML = '❤';
+        h.style.left = (t.clientX - 15) + 'px'; h.style.top = (t.clientY - 15) + 'px';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1000);
+        this.stats.mo = Math.min(100, this.stats.mo + 2);
+        this.setEmo('love');
+        this.updateBars();
+        setTimeout(() => this.stopPurr(), 500);
     }
 
-    // --- Игра Flappy Bird ---
-    function startBirdGame() {
-        showScreen('screen-pet');
-        state.isGaming = true;
-        state.score = 0;
-        state.birdY = 150;
-        state.velocity = 0;
-        state.pipes = [];
-        elements.score.innerText = '0';
-        elements.score.style.display = 'block';
-        elements.msg.style.display = 'none';
-        clearPipes();
-        requestAnimationFrame(gameLoop);
-    }
-
-    function clearPipes() {
-        document.querySelectorAll('.pipe').forEach(p => p.remove());
-    }
-
-    function gameLoop() {
-        if(!state.isGaming) return;
-
-        state.velocity += config.gravity;
-        state.birdY += state.velocity;
-        elements.clawd.style.top = state.birdY + 'px';
-        elements.clawd.style.transform = `rotate(${Math.min(state.velocity * 4, 90)}deg)`;
-
-        if(state.birdY < 0 || state.birdY > 350) return gameOver();
-
-        if(state.pipes.length === 0 || state.pipes[state.pipes.length-1].x < 220) {
-            createPipe();
-        }
-
-        state.pipes.forEach((p, i) => {
-            p.x -= 2.5;
-            p.elTop.style.left = p.x + 'px';
-            p.elBot.style.left = p.x + 'px';
-
-            if(p.x < 90 && p.x > 20) {
-                if(state.birdY < p.h || state.birdY + 25 > p.h + config.gap) gameOver();
-            }
-
-            if(!p.passed && p.x < 50) {
-                p.passed = true;
-                state.score++;
-                elements.score.innerText = state.score;
-            }
-
-            if(p.x < -60) {
-                p.elTop.remove(); p.elBot.remove();
-                state.pipes.splice(i, 1);
-            }
+    setupShake() {
+        let lastX, lastY, lastZ;
+        window.addEventListener('devicemotion', (e) => {
+            let acc = e.accelerationIncludingGravity;
+            if(!acc) return;
+            let delta = Math.abs(acc.x + acc.y + acc.z - (lastX + lastY + lastZ));
+            if(delta > 25) this.shake();
+            lastX = acc.x; lastY = acc.y; lastZ = acc.z;
         });
-
-        requestAnimationFrame(gameLoop);
+        // Click to test shake
+        document.getElementById('v-badge').onclick = () => this.shake();
     }
 
-    function createPipe() {
-        const h = Math.random() * 150 + 50;
-        const t = document.createElement('div');
-        const b = document.createElement('div');
-        t.className = b.className = 'pipe';
-        t.style.height = h + 'px'; t.style.top = '0';
-        b.style.height = (400 - h - config.gap) + 'px'; b.style.bottom = '0';
-        elements.face.appendChild(t); elements.face.appendChild(b);
-        state.pipes.push({ x: 400, h: h, elTop: t, elBot: b, passed: false });
+    shake() {
+        this.els.chassis.classList.add('shake');
+        this.setEmo('dizzy');
+        setTimeout(() => {
+            this.els.chassis.classList.remove('shake');
+            this.setEmo('neutral');
+        }, 1000);
     }
 
-    function gameOver() {
-        state.isGaming = false;
-        elements.msg.innerHTML = "GAME OVER<br>TAP NAV TO RESET";
-        elements.msg.style.display = 'block';
+    startPurr() {
+        if(!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        this.osc = this.audioCtx.createOscillator();
+        this.gain = this.audioCtx.createGain();
+        this.osc.frequency.setValueAtTime(60, this.audioCtx.currentTime);
+        this.gain.gain.setValueAtTime(0.1, this.audioCtx.currentTime);
+        this.osc.connect(this.gain); this.gain.connect(this.audioCtx.destination);
+        this.osc.start();
+    }
+    stopPurr() { if(this.osc) this.osc.stop(); }
+
+    // GAMES ENGINE
+    startGame(type) {
+        document.getElementById('game-menu').style.display = 'none';
+        if(type === 'ark') this.initArkanoid();
+        if(type === 'ttt') this.initTTT();
+        if(['8ball','dice','coin'].includes(type)) this.initMisc(type);
     }
 
-    // --- Мини-игры и Утилиты ---
-    function updateClock() {
-        const n = new Date();
-        document.getElementById('time').innerText = n.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-        document.getElementById('date').innerText = n.toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
-        if(state.currentScreen === 'screen-clock') setTimeout(updateClock, 1000);
+    stopGame() {
+        document.getElementById('game-menu').style.display = 'grid';
+        document.getElementById('game-ark').style.display = 'none';
+        document.getElementById('game-ttt').style.display = 'none';
+        document.getElementById('game-misc').style.display = 'none';
+        if(this.arkLoop) cancelAnimationFrame(this.arkLoop);
     }
 
-    function toggleFlashlight() {
-        const f = document.getElementById('flashlight-bg');
-        f.style.display = (f.style.display === 'block') ? 'none' : 'block';
+    initArkanoid() {
+        const box = document.getElementById('game-ark'); box.style.display = 'block';
+        const canvas = document.getElementById('ark-canvas'); const ctx = canvas.getContext('2d');
+        let x = canvas.width/2, y = canvas.height-20, dx = 2, dy = -2, paddleX = 75, paddleW = 50;
+        
+        const draw = () => {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = '#ff9d00'; ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill();
+            ctx.fillRect(paddleX, canvas.height-10, paddleW, 8);
+            if(x + dx > canvas.width || x + dx < 0) dx = -dx;
+            if(y + dy < 0) dy = -dy;
+            else if(y + dy > canvas.height-10) {
+                if(x > paddleX && x < paddleX + paddleW) dy = -dy;
+                else { x = canvas.width/2; y = canvas.height-20; }
+            }
+            x += dx; y += dy;
+            this.arkLoop = requestAnimationFrame(draw);
+        };
+        canvas.onmousemove = (e) => { paddleX = e.offsetX - paddleW/2; };
+        canvas.ontouchmove = (e) => { paddleX = e.touches[0].clientX - canvas.getBoundingClientRect().left - paddleW/2; e.preventDefault(); };
+        draw();
     }
 
-    function initTTT() {
-        showScreen('screen-ttt');
-        const g = document.getElementById('ttt-grid');
-        g.innerHTML = '';
+    initTTT() {
+        const box = document.getElementById('game-ttt'); box.style.display = 'flex';
+        const grid = document.getElementById('ttt-grid'); grid.innerHTML = '';
         let board = Array(9).fill(null);
         for(let i=0; i<9; i++) {
-            const c = document.createElement('div');
-            c.className = 'cell';
+            let c = document.createElement('div'); c.className = 'ttt-cell';
             c.onclick = () => {
-                if(!board[i]) {
-                    board[i] = 'X'; c.innerText = 'X';
-                    const empty = board.map((v,idx) => v === null ? idx : null).filter(v => v !== null);
-                    if(empty.length) { 
-                        const move = empty[Math.floor(Math.random()*empty.length)];
-                        board[move] = 'O'; g.children[move].innerText = 'O';
-                    }
-                }
+                if(board[i]) return; board[i] = 'X'; c.innerText = 'X';
+                // Lazy AI
+                let empty = board.map((v,idx) => v === null ? idx : null).filter(v => v !== null);
+                if(empty.length) { let move = empty[Math.floor(Math.random()*empty.length)]; board[move] = 'O'; grid.children[move].innerText = 'O'; }
             };
-            g.appendChild(c);
+            grid.appendChild(c);
         }
     }
 
-    function shakeBall() {
-        const ans = ["ДА", "НЕТ", "ВОЗМОЖНО", "НИКОГДА", "100%", "СПРОСИ ПОЗЖЕ"];
-        const b = document.getElementById('ball-8');
-        b.innerText = "...";
-        setTimeout(() => b.innerText = ans[Math.floor(Math.random()*ans.length)], 400);
+    initMisc(type) {
+        const box = document.getElementById('game-misc'); box.style.display = 'block';
+        const res = document.getElementById('misc-res'); const btn = document.getElementById('misc-roll');
+        btn.onclick = () => {
+            if(type === '8ball') res.innerText = ["YES","NO","MAYBE","SURE","NEVER"][Math.floor(Math.random()*5)];
+            if(type === 'dice') res.innerText = Math.floor(Math.random()*6)+1;
+            if(type === 'coin') res.innerText = Math.random() > 0.5 ? "HEADS" : "TAILS";
+        };
     }
+}
 
-    function rollDice() { alert("ВЫПАЛО: " + (Math.floor(Math.random()*6)+1)); }
-    function flipCoin() { alert("РЕЗУЛЬТАТ: " + (Math.random() > 0.5 ? "ОРЕЛ" : "РЕШКА")); }
-
-    // Анимация парения в режиме ожидания
-    let step = 0;
-    function idle() {
-        if(!state.isGaming && state.currentScreen === 'screen-pet') {
-            step += 0.05;
-            elements.clawd.style.top = (180 + Math.sin(step)*10) + 'px';
-            elements.clawd.style.transform = 'rotate(0deg)';
-        }
-        requestAnimationFrame(idle);
-    }
-    idle();
+const app = new PipPetSystem();
 </script>
 </body>
 </html>
