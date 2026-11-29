@@ -9,11 +9,11 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y zip curl clang lld
           mkdir -p sdk && cd sdk
-          curl -L -s https://github.com/xybp888/iOS-SDKs/releases/download/iOS-SDKs/iPhoneOS16.4.sdk.tar.xz | tar -xJ
+          curl -fL https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz | tar -xJ
       - name: Compile & Package IPA
         run: |
           mkdir -p Payload/PipEmulator.app
-          clang -target arm64-apple-ios15.0 -isysroot sdk/iPhoneOS16.4.sdk -fuse-ld=lld -fobjc-arc -framework UIKit -framework Foundation -framework WebKit Sources/main.m -o Payload/PipEmulator.app/PipEmulator
+          clang -target arm64-apple-ios15.0 -isysroot sdk/iPhoneOS16.5.sdk -fuse-ld=lld -fobjc-arc -framework UIKit -framework Foundation -framework WebKit Sources/main.m -o Payload/PipEmulator.app/PipEmulator
           printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>PipEmulator</string><key>CFBundleIdentifier</key><string>com.narnfn.pip</string><key>CFBundleName</key><string>PipEmulator</string><key>CFBundleVersion</key><string>1.0</string><key>CFBundleShortVersionString</key><string>1.0</string><key>CFBundlePackageType</key><string>APPL</string><key>LSRequiresIPhoneOS</key><true/></dict></plist>" > Payload/PipEmulator.app/Info.plist
           zip -r PipEmulator.ipa Payload
       - uses: actions/upload-artifact@v4
