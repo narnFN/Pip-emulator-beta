@@ -13,7 +13,7 @@ jobs:
       - name: Compile & Package IPA
         run: |
           mkdir -p Payload/PipEmulator.app
-          clang -target arm64-apple-ios15.0 -isysroot sdk/iPhoneOS16.5.sdk -fuse-ld=lld -fobjc-arc -framework UIKit -framework Foundation -framework WebKit Sources/main.m -o Payload/PipEmulator.app/PipEmulator
+          clang -target arm64-apple-ios15.0 -isysroot sdk/iPhoneOS16.5.sdk -fuse-ld=lld -fobjc-arc -framework UIKit -framework Foundation -framework WebKit Sources/main.m -o Payload/PipEmulator.app/PipEmulator && cp Sources/index.html Payload/PipEmulator.app/
           printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>PipEmulator</string><key>CFBundleIdentifier</key><string>com.narnfn.pip</string><key>CFBundleName</key><string>PipEmulator</string><key>CFBundleVersion</key><string>1.0</string><key>CFBundleShortVersionString</key><string>1.0</string><key>CFBundlePackageType</key><string>APPL</string><key>LSRequiresIPhoneOS</key><true/></dict></plist>" > Payload/PipEmulator.app/Info.plist
           zip -r PipEmulator.ipa Payload
       - uses: actions/upload-artifact@v4

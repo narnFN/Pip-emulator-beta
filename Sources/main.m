@@ -9,7 +9,8 @@
     UIViewController *vc = [UIViewController new];
     WKWebView *wv = [[WKWebView alloc] initWithFrame:vc.view.bounds];
     wv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    [wv loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"https://github.io"]]];
+    NSURL *url = [[NSBundle mainBundle] URLForResource:@"index" withExtension:@"html"];
+    [wv loadFileURL:url allowingReadAccessToURL:url.URLByDeletingLastPathComponent];
     [vc.view addSubview:wv];
     self.window.rootViewController = vc;
     [self.window makeKeyAndVisible];
