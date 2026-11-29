@@ -2,153 +2,333 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Claude Code - CLAW'D MODE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Claw'd OS</title>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: #000;
-            color: #fff;
-            font-family: 'Courier New', Courier, monospace;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
+        :root { --orange: #FF8C00; --bg: #4ec0ca; --dark: #333; }
+        * { user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; box-sizing: border-box; }
+        body { margin: 0; padding: 0; background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: -apple-system, sans-serif; }
+        
+        /* Круглый корпус устройства */
+        #watch-face {
+            width: 92vw; height: 92vw; max-width: 400px; max-height: 400px;
+            background: var(--bg); border: 12px solid var(--dark); border-radius: 50%;
+            position: relative; overflow: hidden; box-shadow: inset 0 0 30px rgba(0,0,0,0.2);
         }
 
-        #amoled-screen {
-            width: 400px;
-            height: 400px;
-            background-color: #000;
-            border-radius: 50%;
-            border: 2px solid #333;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 0 20px rgba(217, 119, 87, 0.1);
+        /* Системные экраны */
+        .screen { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; color: white; }
+        .screen.active { display: flex; }
+
+        /* Персонаж Claw'd */
+        #clawd {
+            width: 50px; height: 36px; background: var(--orange); border-radius: 10px; border: 3px solid #000;
+            display: flex; justify-content: space-around; align-items: center; padding: 0 6px; position: relative; z-index: 10;
         }
+        .eye { width: 12px; height: 12px; background: white; border-radius: 50%; border: 2px solid #000; display: flex; justify-content: center; align-items: center; }
+        .pupil { width: 5px; height: 5px; background: black; border-radius: 50%; position: absolute; }
+        
+        /* UI элементы */
+        #joy-ui { position: absolute; top: 18%; width: 120px; height: 10px; background: rgba(0,0,0,0.2); border: 1px solid white; border-radius: 5px; overflow: hidden; }
+        #joy-fill { width: 0%; height: 100%; background: #ff4757; transition: width 0.3s; }
+        #score { position: absolute; top: 20%; font-size: 2.5rem; font-weight: bold; text-shadow: 2px 2px #000; z-index: 20; display: none; }
+        
+        /* Навигация */
+        #nav-bar { position: absolute; bottom: 35px; width: 100%; display: flex; justify-content: center; gap: 8px; z-index: 100; pointer-events: none; }
+        .nav-btn { width: 34px; height: 34px; background: rgba(0,0,0,0.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; pointer-events: auto; border: 1px solid rgba(255,255,255,0.3); cursor: pointer; }
 
-        #clawd-mode-container {
-            width: 160px;
-            height: 120px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: transform 0.1s ease-out;
-        }
+        /* Игровые элементы */
+        .pipe { position: absolute; width: 50px; background: #73bf2e; border: 3px solid #000; z-index: 5; }
+        .heart { position: absolute; pointer-events: none; z-index: 50; animation: floatUp 0.8s forwards; font-size: 24px; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity:1; } 100% { transform: translateY(-60px); opacity:0; } }
 
-        .pixel-claude {
-            width: 160px;
-            height: 120px;
-            shape-rendering: crispedges;
-        }
-
-        .claude-body { fill: #D97757; }
-        .claude-eye { fill: #1a1a1a; }
-
-        @keyframes blink {
-            0%, 90%, 100% { transform: scaleY(1); }
-            95% { transform: scaleY(0.1); }
-        }
-
-        .eye-group {
-            transform-origin: center center;
-        }
-
-        .blinking {
-            animation: blink 4s infinite;
-        }
-
-        #ui-overlay {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 40px 0;
-            box-sizing: border-box;
-            z-index: 10;
-        }
-
-        .menu-item {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 5px 15px;
-            border-radius: 15px;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            pointer-events: auto;
-            cursor: pointer;
-        }
-
-        .active { color: #D97757; border: 1px solid #D97757; }
+        /* Мини-игры Стили */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; }
+        .cell { width: 45px; height: 45px; background: rgba(255,255,255,0.2); border: 2px solid #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
+        .btn-app { background: #333; color: white; border: 2px solid #fff; padding: 10px; border-radius: 12px; margin: 4px; font-size: 14px; font-weight: bold; min-width: 80px; }
+        
+        #ball-8 { width: 100px; height: 100px; background: #000; border-radius: 50%; border: 4px solid #333; display: flex; align-items: center; justify-content: center; font-size: 10px; padding: 10px; box-shadow: inset 0 -10px 20px rgba(255,255,255,0.1); }
+        #flashlight-bg { background: white; width: 100%; height: 100%; position: absolute; top:0; left:0; display:none; }
     </style>
 </head>
 <body>
 
-    <div id="amoled-screen">
-        <div id="ui-overlay">
-            <div class="menu-item">GAMES</div>
-            <div id="clawd-mode-container">
-                <svg class="pixel-claude" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Legs (4 short pixel legs) -->
-                    <rect class="claude-body" x="45" y="100" width="10" height="10" />
-                    <rect class="claude-body" x="65" y="100" width="10" height="10" />
-                    <rect class="claude-body" x="85" y="100" width="10" height="10" />
-                    <rect class="claude-body" x="105" y="100" width="10" height="10" />
-                    
-                    <!-- Arms (thick horizontal) -->
-                    <rect class="claude-body" x="10" y="60" width="30" height="10" />
-                    <rect class="claude-body" x="120" y="60" width="30" height="10" />
-                    
-                    <!-- Body (rectangular) -->
-                    <rect class="claude-body" x="40" y="30" width="80" height="70" />
-                    
-                    <!-- Eyes (Vertical/Square, blinking) -->
-                    <g class="eye-group blinking">
-                        <rect class="claude-eye" x="55" y="50" width="10" height="15" />
-                        <rect class="claude-eye" x="95" y="50" width="10" height="15" />
-                    </g>
-                </svg>
-            </div>
-            <div class="menu-item active">CLAW'D MODE</div>
+<div id="watch-face">
+    <div id="flashlight-bg"></div>
+
+    <!-- Экран Питомец -->
+    <div id="screen-pet" class="screen active">
+        <div id="joy-ui"><div id="joy-fill"></div></div>
+        <div id="score">0</div>
+        <div id="clawd">
+            <div class="eye"><div class="pupil"></div></div>
+            <div class="eye"><div class="pupil"></div></div>
         </div>
+        <p id="msg" style="margin-top: 20px; text-shadow: 1px 1px #000;">TAP TO JUMP<br>SWIPE TO PET</p>
     </div>
 
-    <script>
-        const container = document.getElementById('clawd-mode-container');
-        const screen = document.getElementById('amoled-screen');
+    <!-- Экран Меню -->
+    <div id="screen-games" class="screen">
+        <div style="display: grid; grid-template-columns: 1fr 1fr;">
+            <button class="btn-app" onclick="initTTT()">X/O</button>
+            <button class="btn-app" onclick="showScreen('screen-8ball')">🎱</button>
+            <button class="btn-app" onclick="rollDice()">🎲</button>
+            <button class="btn-app" onclick="flipCoin()">🪙</button>
+        </div>
+        <button class="btn-app" style="width: 80%; margin-top: 10px;" onclick="startBirdGame()">START FLAPPY</button>
+    </div>
 
-        screen.addEventListener('mousemove', (e) => {
-            const rect = screen.getBoundingClientRect();
-            const x = (e.clientX - rect.left - rect.width / 2) / 20;
-            const y = (e.clientY - rect.top - rect.height / 2) / 20;
-            container.style.transform = `translate(${x}px, ${y}px)`;
+    <!-- Крестики-нолики -->
+    <div id="screen-ttt" class="screen">
+        <div class="grid" id="ttt-grid"></div>
+        <button class="btn-app" onclick="initTTT()" style="margin-top:15px">RESET</button>
+    </div>
+
+    <!-- Шар предсказаний -->
+    <div id="screen-8ball" class="screen">
+        <div id="ball-8" onclick="shakeBall()">TAP TO SHAKE</div>
+    </div>
+
+    <!-- Часы -->
+    <div id="screen-clock" class="screen">
+        <div id="time" style="font-size: 3.5rem; font-weight: bold;">00:00</div>
+        <div id="date" style="opacity: 0.8; font-size: 1.2rem;">...</div>
+    </div>
+
+    <!-- Бейдж -->
+    <div id="screen-badge" class="screen" style="background:#fff; color:#000; padding:0;">
+        <div style="background:#ff4757; width:100%; color:white; padding:10px; font-weight:bold;">HELLO</div>
+        <h3 style="margin:20px 0 5px 0;">MY NAME IS</h3>
+        <h1 style="margin:0; text-decoration: underline;">CLAW'D</h1>
+        <p style="font-size: 10px; margin-top: 20px;">v.2.0.1 (iOS)</p>
+    </div>
+
+    <!-- Навбар -->
+    <div id="nav-bar">
+        <div class="nav-btn" onclick="showScreen('screen-pet')">🏠</div>
+        <div class="nav-btn" onclick="showScreen('screen-games')">🎮</div>
+        <div class="nav-btn" onclick="showScreen('screen-clock')">🕒</div>
+        <div class="nav-btn" onclick="toggleFlashlight()">💡</div>
+        <div class="nav-btn" onclick="showScreen('screen-badge')">🆔</div>
+    </div>
+</div>
+
+<script>
+    const state = {
+        joy: 0,
+        isGaming: false,
+        birdY: 200,
+        velocity: 0,
+        pipes: [],
+        score: 0,
+        currentScreen: 'screen-pet'
+    };
+
+    const config = { gravity: 0.25, jump: -5, gap: 130 };
+    const elements = {
+        clawd: document.getElementById('clawd'),
+        joyFill: document.getElementById('joy-fill'),
+        msg: document.getElementById('msg'),
+        score: document.getElementById('score'),
+        face: document.getElementById('watch-face'),
+        pupils: document.querySelectorAll('.pupil')
+    };
+
+    // --- Навигация ---
+    function showScreen(id) {
+        state.isGaming = false;
+        state.currentScreen = id;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        elements.score.style.display = 'none';
+        elements.msg.style.display = 'block';
+        if(id === 'screen-clock') updateClock();
+        if(id !== 'screen-pet') clearPipes();
+    }
+
+    // --- Интерактив (Сенсоры) ---
+    elements.face.addEventListener('touchstart', (e) => {
+        if(state.currentScreen === 'screen-pet') {
+            if(!state.isGaming) {
+                const rect = elements.clawd.getBoundingClientRect();
+                const t = e.touches[0];
+                if(t.clientX > rect.left && t.clientX < rect.right && t.clientY > rect.top && t.clientY < rect.bottom) {
+                    addJoy(10, t.clientX, t.clientY);
+                }
+            } else {
+                state.velocity = config.jump;
+            }
+        }
+    }, {passive: false});
+
+    elements.face.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        const rect = elements.face.getBoundingClientRect();
+        
+        // Глаза следят за пальцем
+        elements.pupils.forEach(p => {
+            const er = p.parentElement.getBoundingClientRect();
+            const dx = t.clientX - (er.left + 6);
+            const dy = t.clientY - (er.top + 6);
+            const angle = Math.atan2(dy, dx);
+            p.style.transform = `translate(${Math.cos(angle)*3}px, ${Math.sin(angle)*3}px)`;
         });
 
-        screen.addEventListener('mouseleave', () => {
-            container.style.transform = `translate(0, 0)`;
+        // Поглаживание
+        if(!state.isGaming && state.currentScreen === 'screen-pet') {
+            const cr = elements.clawd.getBoundingClientRect();
+            if(t.clientX > cr.left && t.clientX < cr.right && t.clientY > cr.top && t.clientY < cr.bottom) {
+                addJoy(0.5, t.clientX, t.clientY);
+            }
+        }
+    }, {passive: false});
+
+    function addJoy(v, x, y) {
+        state.joy = Math.min(state.joy + v, 100);
+        elements.joyFill.style.width = state.joy + '%';
+        if(Math.random() > 0.9) createHeart(x, y);
+    }
+
+    function createHeart(x, y) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.innerHTML = '❤️';
+        h.style.left = (x - elements.face.getBoundingClientRect().left - 10) + 'px';
+        h.style.top = (y - elements.face.getBoundingClientRect().top - 10) + 'px';
+        elements.face.appendChild(h);
+        setTimeout(() => h.remove(), 800);
+    }
+
+    // --- Игра Flappy Bird ---
+    function startBirdGame() {
+        showScreen('screen-pet');
+        state.isGaming = true;
+        state.score = 0;
+        state.birdY = 150;
+        state.velocity = 0;
+        state.pipes = [];
+        elements.score.innerText = '0';
+        elements.score.style.display = 'block';
+        elements.msg.style.display = 'none';
+        clearPipes();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function clearPipes() {
+        document.querySelectorAll('.pipe').forEach(p => p.remove());
+    }
+
+    function gameLoop() {
+        if(!state.isGaming) return;
+
+        state.velocity += config.gravity;
+        state.birdY += state.velocity;
+        elements.clawd.style.top = state.birdY + 'px';
+        elements.clawd.style.transform = `rotate(${Math.min(state.velocity * 4, 90)}deg)`;
+
+        if(state.birdY < 0 || state.birdY > 350) return gameOver();
+
+        if(state.pipes.length === 0 || state.pipes[state.pipes.length-1].x < 220) {
+            createPipe();
+        }
+
+        state.pipes.forEach((p, i) => {
+            p.x -= 2.5;
+            p.elTop.style.left = p.x + 'px';
+            p.elBot.style.left = p.x + 'px';
+
+            if(p.x < 90 && p.x > 20) {
+                if(state.birdY < p.h || state.birdY + 25 > p.h + config.gap) gameOver();
+            }
+
+            if(!p.passed && p.x < 50) {
+                p.passed = true;
+                state.score++;
+                elements.score.innerText = state.score;
+            }
+
+            if(p.x < -60) {
+                p.elTop.remove(); p.elBot.remove();
+                state.pipes.splice(i, 1);
+            }
         });
 
-        screen.addEventListener('touchstart', (e) => {
-            const touch = e.touches[0];
-            const rect = screen.getBoundingClientRect();
-            const x = (touch.clientX - rect.left - rect.width / 2) / 15;
-            const y = (touch.clientY - rect.top - rect.height / 2) / 15;
-            container.style.transform = `translate(${x}px, ${y}px)`;
-        });
+        requestAnimationFrame(gameLoop);
+    }
 
-        screen.addEventListener('touchend', () => {
-            container.style.transform = `translate(0, 0)`;
-        });
-    </script>
+    function createPipe() {
+        const h = Math.random() * 150 + 50;
+        const t = document.createElement('div');
+        const b = document.createElement('div');
+        t.className = b.className = 'pipe';
+        t.style.height = h + 'px'; t.style.top = '0';
+        b.style.height = (400 - h - config.gap) + 'px'; b.style.bottom = '0';
+        elements.face.appendChild(t); elements.face.appendChild(b);
+        state.pipes.push({ x: 400, h: h, elTop: t, elBot: b, passed: false });
+    }
+
+    function gameOver() {
+        state.isGaming = false;
+        elements.msg.innerHTML = "GAME OVER<br>TAP NAV TO RESET";
+        elements.msg.style.display = 'block';
+    }
+
+    // --- Мини-игры и Утилиты ---
+    function updateClock() {
+        const n = new Date();
+        document.getElementById('time').innerText = n.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        document.getElementById('date').innerText = n.toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
+        if(state.currentScreen === 'screen-clock') setTimeout(updateClock, 1000);
+    }
+
+    function toggleFlashlight() {
+        const f = document.getElementById('flashlight-bg');
+        f.style.display = (f.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function initTTT() {
+        showScreen('screen-ttt');
+        const g = document.getElementById('ttt-grid');
+        g.innerHTML = '';
+        let board = Array(9).fill(null);
+        for(let i=0; i<9; i++) {
+            const c = document.createElement('div');
+            c.className = 'cell';
+            c.onclick = () => {
+                if(!board[i]) {
+                    board[i] = 'X'; c.innerText = 'X';
+                    const empty = board.map((v,idx) => v === null ? idx : null).filter(v => v !== null);
+                    if(empty.length) { 
+                        const move = empty[Math.floor(Math.random()*empty.length)];
+                        board[move] = 'O'; g.children[move].innerText = 'O';
+                    }
+                }
+            };
+            g.appendChild(c);
+        }
+    }
+
+    function shakeBall() {
+        const ans = ["ДА", "НЕТ", "ВОЗМОЖНО", "НИКОГДА", "100%", "СПРОСИ ПОЗЖЕ"];
+        const b = document.getElementById('ball-8');
+        b.innerText = "...";
+        setTimeout(() => b.innerText = ans[Math.floor(Math.random()*ans.length)], 400);
+    }
+
+    function rollDice() { alert("ВЫПАЛО: " + (Math.floor(Math.random()*6)+1)); }
+    function flipCoin() { alert("РЕЗУЛЬТАТ: " + (Math.random() > 0.5 ? "ОРЕЛ" : "РЕШКА")); }
+
+    // Анимация парения в режиме ожидания
+    let step = 0;
+    function idle() {
+        if(!state.isGaming && state.currentScreen === 'screen-pet') {
+            step += 0.05;
+            elements.clawd.style.top = (180 + Math.sin(step)*10) + 'px';
+            elements.clawd.style.transform = 'rotate(0deg)';
+        }
+        requestAnimationFrame(idle);
+    }
+    idle();
+</script>
 </body>
 </html>
